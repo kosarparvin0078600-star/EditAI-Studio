@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EditAI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--muted:#9aa8c7;--accent:#7c9cff;--line:#293653}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#121a30);color:#eef2ff;font:15px system-ui,Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800;letter-spacing:.3px}.logo span{color:var(--accent)}
+.badge{color:#c9d5f5;border:1px solid var(--line);padding:6px 10px;border-radius:20px;font-size:12px}
+main{max-width:1000px;margin:24px auto;padding:0 16px;display:grid;gap:16px}
+.card{background:rgba(21,29,50,.95);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0003}
+h2{font-size:17px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:8px 0}
+.upload{display:block;border:1.5px dashed #53668f;border-radius:13px;padding:24px;text-align:center;background:#111a2d}
+input[type=file]{max-width:100%;margin-top:12px}textarea{width:100%;min-height:120px;background:#0c1427;color:#eef2ff;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;resize:vertical}
+button{background:var(--accent);color:#081126;border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:14px}
+button.secondary{background:#263653;color:#eaf0ff}button:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#clipList{display:grid;gap:8px;margin-top:12px}.clip{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#0d162a;border:1px solid var(--line);padding:10px;border-radius:10px;overflow-wrap:anywhere}
+small{color:var(--muted)}video{width:100%;max-height:420px;background:#05080f;border-radius:12px;margin-top:12px}
+.note{font-size:12px;color:#9eadd0}.status{padding:10px;border-radius:10px;background:#0d162a;color:#cbd7f6;margin-top:12px}
+footer{text-align:center;color:#7888ad;padding:20px;font-size:12px}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="logo">EditAI <span>Studio</span></div><div class="badge">PERSONAL PROJECT · FREE-FIRST</div></header>
+<main>
+<section class="card">
+<h2>1. Add your video clips</h2>
+<label class="upload">
+  <strong>Select multiple video clips</strong>
+  <p>Choose clips from your device. Files stay in this browser preview; they are not uploaded.</p>
+  <input id="files" type="file" accept="video/*" multiple>
+</label>
+<div id="clipList"><small>No clips selected yet.</small></div>
+</section>
+<section class="card">
+<h2>2. Preview</h2>
+<p>Select a clip from the list to preview it here.</p>
+<video id="preview" controls playsinline></video>
+<div class="note">This starter version previews clips only. It does not render an edited video yet.</div>
+</section>
+<section class="card wide">
+<h2>3. Tell the AI what edit you want</h2>
+<textarea id="prompt" placeholder="Example: Make a 30-second smartphone unboxing reel. Keep the colours natural, add clean animated captions, subtle sound effects and smooth cuts."></textarea>
+<div class="row">
+<button id="save">Save edit brief</button>
+<button class="secondary" id="clear">Clear</button>
+</div>
+<div class="status" id="status">Ready. Add clips and write your editing instructions.</div>
+</section>
+<section class="card wide">
+<h2>What comes next?</h2>
+<p>Next development steps: timeline and clip ordering, editable text/audio tracks, local rendering, AI-assisted edit decisions, and a best-effort CapCut-compatible project export.</p>
+<p class="note">CapCut project compatibility is not guaranteed for every effect or transition. We will test supported elements as we build them.</p>
+</section>
+</main>
+<footer>EditAI Studio · Prototype 0.1 · Built for a zero-budget workflow</footer>
+<script>
+const fileInput=document.getElementById('files'), list=document.getElementById('clipList'), preview=document.getElementById('preview'), status=document.getElementById('status');
+let urls=[];
+fileInput.addEventListener('change',()=>{
+  urls.forEach(URL.revokeObjectURL); urls=[];
+  const files=[...fileInput.files].filter(f=>f.type.startsWith('video/'));
+  list.innerHTML='';
+  if(!files.length){list.innerHTML='<small>No video clips selected yet.</small>';return;}
+  files.forEach((file,i)=>{
+    const url=URL.createObjectURL(file); urls.push(url);
+    const item=document.createElement('div'); item.className='clip';
+    const name=document.createElement('span'); name.textContent=`${i+1}. ${file.name}`;
+    const btn=document.createElement('button'); btn.className='secondary';btn.textContent='Preview';
+    btn.addEventListener('click',()=>{preview.src=url;preview.load();status.textContent=`Previewing: ${file.name}`;});
+    item.append(name,btn);list.append(item);
+  });
+  preview.src=urls[0];preview.load();
+  status.textContent=`${files.length} clip(s) ready for the next development step.`;
+});
+document.getElementById('save').addEventListener('click',()=>{
+ const text=document.getElementById('prompt').value.trim();
+ if(!text){status.textContent='Write your editing instructions first.';return;}
+ try{localStorage.setItem('editai_brief',text);status.textContent='Your edit brief is saved in this browser. AI editing is not connected yet.';}
+ catch(e){status.textContent='Could not save in this browser. You can keep the prompt copied somewhere safe.';}
+});
+document.getElementById('clear').addEventListener('click',()=>{
+ document.getElementById('prompt').value='';status.textContent='Prompt cleared.';
+});
+</script>
+</body>
+</html>
